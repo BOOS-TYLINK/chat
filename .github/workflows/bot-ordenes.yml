@@ -12,7 +12,7 @@ jobs:
   ejecutar:
     # Solo miembros/dueños de la organización, y título que empiece por "bot:"
     if: >
-      contains(fromJson('["OWNER","MEMBER"]'), github.event.issue.author_association) &&
+      github.event.issue.user.login == 'XODOS-blip' &&
       startsWith(github.event.issue.title, 'bot:')
     runs-on: ubuntu-latest
     steps:
