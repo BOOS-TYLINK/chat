@@ -3,206 +3,199 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chat BOOS-TYLINK</title>
-<meta name="claude:search" content="Chat web que lee y publica comentarios de un Issue de GitHub. Tiene panel de emojis, reacciones por mensaje y se actualiza solo. Parecido a un chat de grupo sencillo.">
+<title>BOOS-TYLINK</title>
+<meta name="claude:search" content="Canal interno de empresa con chat y tablón de anuncios conectado a Issues de GitHub. Permite subir fotos y videos, usar emojis y reacciones, tiene sonido de aviso, tema claro u oscuro y animaciones suaves.">
 <style>
-:root{--bg:#e9eef3;--panel:#fff;--ink:#14213a;--mute:#6b778c;--mine:#14213a;--mine-ink:#fff;--line:#d5dde6;--accent:#f0a81c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--panel:#18233a;--ink:#e8edf6;--mute:#93a0b8;--mine:#f0a81c;--mine-ink:#1b1403;--line:#2a3855}}
-*{box-sizing:inherit}
+:root{--bg:#edf1f7;--panel:#fff;--ink:#0a2342;--mute:#66758c;--mine:#1e4fb8;--mine-ink:#fff;--line:#d7dfea;--accent:#f0a81c;--navy:#0a2342;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1424;--panel:#13213a;--ink:#e8eef8;--mute:#8fa0ba;--mine:#2b63d6;--line:#25365a;--navy:#06101f}}
+:root[data-theme=dark]{--bg:#0a1424;--panel:#13213a;--ink:#e8eef8;--mute:#8fa0ba;--mine:#2b63d6;--line:#25365a;--navy:#06101f}
+*{box-sizing:inherit}[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
-header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Segoe UI","Avenir Next",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:6px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:#fff}
+.logo{width:38px;height:38px;flex:none;animation:giro .9s cubic-bezier(.2,.9,.3,1.2)}
+.marca{flex:1;line-height:1.15}.marca b{font-size:18px;letter-spacing:.5px}.marca small{display:block;color:#9fb3d1;font-size:12px}
 header button{font-size:20px}
-#aviso{font-size:13px;color:var(--mute);padding:4px 14px;min-height:6px}
-#msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
-.m{display:flex;gap:8px;max-width:88%}
-.m.yo{align-self:flex-end;flex-direction:row-reverse}
-.m img{width:32px;height:32px;border-radius:50%;flex:none;background:var(--line)}
+nav{display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:11px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;transition:color .2s,border-color .25s}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+#aviso{font-size:13px;color:var(--mute);padding:4px 14px;min-height:8px;position:relative}
+#aviso.prog::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:30%;background:var(--accent);animation:barra 1s linear infinite}
+main{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.m{display:flex;gap:8px;max-width:88%}.m.yo{align-self:flex-end;flex-direction:row-reverse}
+.m>img{width:32px;height:32px;border-radius:50%;flex:none;background:var(--line)}
 .b{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:7px 11px;min-width:0}
 .yo .b{background:var(--mine);color:var(--mine-ink);border-color:var(--mine)}
-.n{font-size:12px;font-weight:700;margin-bottom:1px;color:var(--mute)}
-.yo .n{color:inherit;opacity:.75}
-.t{white-space:pre-wrap;overflow-wrap:anywhere}
-.t a{color:inherit;text-decoration:underline}
+.n{font-size:12px;font-weight:700;color:var(--mute)}.yo .n,.yo .h{color:inherit;opacity:.75}
+.t{white-space:pre-wrap;overflow-wrap:anywhere}.t a{color:inherit;text-decoration:underline}
 .h{font-size:11px;color:var(--mute);margin-top:2px}
-.yo .h{color:inherit;opacity:.65}
-.rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.rx button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:1px 8px;font-size:14px}
-.rx .barra{display:none;width:100%}
-.m.open .barra{display:flex;gap:4px}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:6px}
-button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.med{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 4px;font-size:18px}
+.pie{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-top:8px}
+.pie img{width:22px;height:22px;border-radius:50%}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rx button{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:14px}
+.rx button:active{animation:bump .3s}
+.barra{display:none}.open .barra{display:flex;gap:4px;width:100%;animation:sube .2s}
+.nuevo{animation:pop .4s cubic-bezier(.2,.9,.3,1.2)}
+.ent{animation:pop .45s both;animation-delay:calc(var(--i)*70ms)}
 #emo{display:none;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px 10px;background:var(--panel);border-top:1px solid var(--line);max-height:30vh;overflow-y:auto}
-#emo.on{display:grid}
-#emo button{font-size:24px;padding:4px}
-form{display:flex;align-items:flex-end;gap:6px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+#emo.on{display:grid;animation:sube .2s}#emo button{font-size:24px;padding:4px}
+#chip{padding:6px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;animation:sube .2s}
+form{display:flex;align-items:flex-end;gap:4px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
 textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);border-radius:18px;padding:9px 14px;font:inherit;background:var(--bg);color:var(--ink)}
-#env{background:var(--accent);color:#1b1403;border-radius:50%;width:42px;height:42px;font-size:19px;font-weight:700;padding:0}
-#env:disabled{opacity:.5}
-#ab{font-size:24px}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(92vw,380px);padding:16px}
+.ic{font-size:23px}
+#env{background:var(--accent);color:#1b1403;border-radius:50%;width:42px;height:42px;font-size:19px;font-weight:700;padding:0;transition:transform .15s}
+#env:active{transform:scale(.88)}#env.vuela{animation:vuela .45s}#env:disabled{opacity:.5}
+#nanu{margin:8px 12px;background:var(--accent);color:#1b1403;font-weight:700;border-radius:12px;padding:12px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(92vw,400px);padding:16px}
+dialog[open]{animation:pop .25s}
 dialog label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
-dialog input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+dialog input:not([type=checkbox]),dialog select,dialog textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;border-radius:8px}
 dialog p{font-size:13px;color:var(--mute)}
 .fila{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-.fila button{border:1px solid var(--line);border-radius:8px;padding:8px 14px}
-.fila .ok{background:var(--accent);color:#1b1403;border-color:var(--accent);font-weight:700}
+.fila button{border:1px solid var(--line);border-radius:8px;padding:8px 14px}.fila .ok{background:var(--accent);color:#1b1403;border-color:var(--accent);font-weight:700}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes sube{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bump{50%{transform:scale(1.3)}}
+@keyframes giro{from{transform:rotate(-90deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes vuela{40%{transform:translate(8px,-8px) rotate(20deg)}}
+@keyframes barra{from{left:-30%}to{left:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1 id="titulo">Chat</h1>
-  <button id="cfg" aria-label="Ajustes">⚙️</button>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f0a81c"/><path d="M11 9h11a5.5 5.5 0 0 1 0 11H11zM11 20h13a6 6 0 0 1 0 12H11z" fill="#0a2342"/></svg>
+  <div class="marca"><b>BOOS-TYLINK</b><small>Canal interno</small></div>
+  <button id="cfg" aria-label="Opciones">⚙️</button>
 </header>
+<nav><button class="on" data-t="chat">💬 Chat</button><button data-t="anuncios">📢 Anuncios</button></nav>
 <div id="aviso"></div>
 <main id="msgs" aria-live="polite"></main>
+<main id="anu" hidden></main>
+<button id="nanu" hidden>Publicar anuncio</button>
 <div id="emo"></div>
+<div id="chip" hidden></div>
 <form id="f">
-  <button type="button" id="ab" aria-label="Emojis">😊</button>
+  <button type="button" id="ab" class="ic" aria-label="Emojis">😊</button>
+  <button type="button" id="clip" class="ic" aria-label="Adjuntar foto o video">📎</button>
+  <input type="file" id="fi" accept="image/*,video/*" hidden>
   <textarea id="txt" rows="1" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
   <button id="env" aria-label="Enviar">➤</button>
 </form>
 
 <dialog id="dlg">
-  <strong>Ajustes</strong>
+  <strong>Opciones</strong>
   <label>Repositorio<input id="i-repo" autocomplete="off"></label>
-  <label>Número del Issue<input id="i-iss" inputmode="numeric" autocomplete="off"></label>
   <label>Token de GitHub<input id="i-tok" type="password" autocomplete="off" placeholder="ghp_..."></label>
-  <p>El token se guarda solo en este navegador y se usa para escribir como esa cuenta. Sin token solo puedes leer.</p>
-  <div class="fila">
-    <button type="button" id="borrar">Quitar token</button>
-    <button type="button" id="cerrar">Cancelar</button>
-    <button type="button" class="ok" id="guardar">Guardar</button>
-  </div>
+  <label>Tema<select id="i-tema"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
+  <label><input type="checkbox" id="i-son"> Sonido al recibir mensajes</label>
+  <p>El token se guarda solo en este navegador. Para subir archivos, esa cuenta debe tener permiso de escritura en el repositorio.</p>
+  <div class="fila"><button type="button" id="borrar">Quitar token</button><button type="button" id="cerrar">Cancelar</button><button type="button" class="ok" id="guardar">Guardar</button></div>
+</dialog>
+
+<dialog id="dan">
+  <strong>Nuevo anuncio</strong>
+  <label>Título<input id="a-tit" autocomplete="off"></label>
+  <label>Mensaje<textarea id="a-txt" rows="4"></textarea></label>
+  <label>Foto o video (máx. 25 MB)<input type="file" id="a-fi" accept="image/*,video/*"></label>
+  <div class="fila"><button type="button" id="a-no">Cancelar</button><button type="button" class="ok" id="a-ok">Publicar</button></div>
 </dialog>
 
 <script>
-const $ = s => document.querySelector(s);
-const st = {
-  get(k, d){ try { return localStorage.getItem(k) ?? d; } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, v); } catch {} },
-  del(k){ try { localStorage.removeItem(k); } catch {} }
-};
-let repo = st.get('repo', 'BOOS-TYLINK/chat'), issue = st.get('issue', '1'), token = st.get('token', '');
-let me = '', sig = '', timer = null;
+const $=s=>document.querySelector(s),CT={'Content-Type':'application/json'};
+const st={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let repo=st.get('repo','BOOS-TYLINK/chat'),token=st.get('token',''),sonido=st.get('sonido','1')==='1',tema=st.get('tema','');
+let tab='chat',me='',timer,adj=null,ids={},sig={},vistos={chat:null,anuncios:null},sinleer=0;
+const TIT={chat:'Mensajes',anuncios:'Anuncios'},CAJA={chat:'#msgs',anuncios:'#anu'};
+const EMOJIS='😀😂🤣😊😍😘😎🤔😢😭😡🥳😴🙄😅😉👍👎👏🙏💪👀🔥✨❤️💙💚💛🧡💜💯🎉🚀⭐✅❌⚠️💬📌🎵🍕☕🌙☀️🌈🐶🐱🤝🙌'.match(/\p{Extended_Pictographic}(\uFE0F)?/gu);
+const REACC=[['+1','👍'],['heart','❤️'],['laugh','😂'],['hooray','🎉'],['rocket','🚀'],['eyes','👀']];
 
-const EMOJIS = '😀😂🤣😊😍😘😎🤔😢😭😡🥳😴🙄😅😉👍👎👏🙏💪👀🔥✨❤️💙💚💛🧡💜💯🎉🚀⭐✅❌⚠️💬📌🎵🍕☕🌙☀️🌈🐶🐱🤝🙌'.match(/\p{Extended_Pictographic}(\uFE0F)?/gu);
-const REACC = [['+1','👍'],['heart','❤️'],['laugh','😂'],['hooray','🎉'],['rocket','🚀'],['eyes','👀']];
+function aplicarTema(){tema?document.documentElement.dataset.theme=tema:delete document.documentElement.dataset.theme}
+async function gh(path,o={}){const h={Accept:'application/vnd.github+json'};if(token)h.Authorization='Bearer '+token;const r=await fetch('https://api.github.com'+path,{...o,headers:{...h,...(o.headers||{})}});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status+' '+(j.message||''))}return r.json()}
+const aviso=(t,p)=>{$('#aviso').textContent=t;$('#aviso').classList.toggle('prog',!!p)};
+const hora=i=>new Date(i).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const base=()=>{const[o,n]=repo.split('/');return`https://${o.toLowerCase()}.github.io/${n}/`};
 
-async function gh(path, opts = {}){
-  const h = { 'Accept': 'application/vnd.github+json' };
-  if (token) h.Authorization = 'Bearer ' + token;
-  const r = await fetch('https://api.github.com' + path, { ...opts, headers: { ...h, ...(opts.headers || {}) } });
-  if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(r.status + ' ' + (j.message || '')); }
-  return r.json();
-}
-const aviso = t => { $('#aviso').textContent = t; };
+function enlazar(el,tx){tx.split(/(https?:\/\/[^\s]+)/g).forEach((p,i)=>{if(i%2){const a=document.createElement('a');a.href=p;a.target='_blank';a.rel='noopener';a.textContent=p;el.append(a)}else el.append(p)})}
+function analizar(b){const media=[];b=b.replace(/\[\[media\|(image|video)\|([^\]]+)\]\]/g,(_,t,r)=>{media.push([t,r]);return''}).trim();let titulo='';const m=b.match(/^## (.+)\n?/);if(m){titulo=m[1];b=b.slice(m[0].length).trim()}return{titulo,texto:b,media}}
+function medio([t,r]){const v=t==='video',e=document.createElement(v?'video':'img');if(v){e.controls=true;e.preload='metadata';e.playsInline=true}else{e.loading='lazy';e.alt=''}const raw=`https://raw.githubusercontent.com/${repo}/main/${r}`;e.className='med';e.onerror=()=>{if(e.src!==raw)e.src=raw};e.src=base()+r;return e}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 
-function hora(iso){
-  const d = new Date(iso);
-  return d.toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-}
-function enlazar(el, texto){
-  texto.split(/(https?:\/\/[^\s]+)/g).forEach((p, i) => {
-    if (i % 2){ const a = document.createElement('a'); a.href = p; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p; el.append(a); }
-    else el.append(p);
-  });
-}
+function reacciones(c){const rx=el('div','rx'),bar=el('div','barra');
+  REACC.forEach(([k,e])=>{const q=c.reactions?.[k]||0;if(q){const x=el('button','',e+' '+q);x.onclick=ev=>{ev.stopPropagation();reaccionar(c.id,k)};rx.append(x)}const y=el('button','',e);y.onclick=ev=>{ev.stopPropagation();reaccionar(c.id,k)};bar.append(y)});
+  rx.append(bar);return rx}
+function mensaje(c){const p=analizar(c.body),m=el('div','m'+(c.user.login===me?' yo':'')),av=el('img');av.src=c.user.avatar_url+'&s=64';av.alt='';
+  const b=el('div','b'),t=el('div','t');enlazar(t,p.texto);b.append(el('div','n',c.user.login),t);p.media.forEach(x=>b.append(medio(x)));b.append(el('div','h',hora(c.created_at)),reacciones(c));
+  b.onclick=()=>m.classList.toggle('open');m.append(av,b);return m}
+function tarjeta(c){const p=analizar(c.body),k=el('article','card');k.append(el('h3','',p.titulo||'Anuncio'));const t=el('div','t');enlazar(t,p.texto);k.append(t);p.media.forEach(x=>k.append(medio(x)));
+  const pie=el('div','pie'),av=el('img');av.src=c.user.avatar_url+'&s=44';av.alt='';pie.append(av,el('span','',c.user.login+', '+hora(c.created_at)));k.append(pie,reacciones(c));k.onclick=()=>k.classList.toggle('open');return k}
 
-function pintar(lista){
-  const box = $('#msgs');
-  const abajo = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  box.replaceChildren();
-  if (!lista.length){ const v = document.createElement('p'); v.style.cssText = 'text-align:center;color:var(--mute)'; v.textContent = 'Aún no hay mensajes. Escribe el primero.'; box.append(v); }
-  lista.forEach(c => {
-    const m = document.createElement('div');
-    m.className = 'm' + (c.user.login === me ? ' yo' : '');
-    const av = document.createElement('img'); av.src = c.user.avatar_url + '&s=64'; av.alt = '';
-    const b = document.createElement('div'); b.className = 'b';
-    const n = document.createElement('div'); n.className = 'n'; n.textContent = c.user.login;
-    const t = document.createElement('div'); t.className = 't'; enlazar(t, c.body);
-    const h = document.createElement('div'); h.className = 'h'; h.textContent = hora(c.created_at);
-    const rx = document.createElement('div'); rx.className = 'rx';
-    REACC.forEach(([k, e]) => { const q = c.reactions?.[k] || 0; if (q){ const x = document.createElement('button'); x.textContent = e + ' ' + q; x.onclick = ev => { ev.stopPropagation(); reaccionar(c.id, k); }; rx.append(x); } });
-    const barra = document.createElement('div'); barra.className = 'barra';
-    REACC.forEach(([k, e]) => { const x = document.createElement('button'); x.textContent = e; x.onclick = ev => { ev.stopPropagation(); reaccionar(c.id, k); }; barra.append(x); });
-    rx.append(barra);
-    b.append(n, t, h, rx);
-    b.onclick = () => m.classList.toggle('open');
-    m.append(av, b);
-    box.append(m);
-  });
-  if (abajo) box.scrollTop = box.scrollHeight;
-}
+function pitido(){if(!sonido)return;try{const a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.25);o.start();o.stop(a.currentTime+.25)}catch{}}
+const titulo=()=>{document.title=(sinleer?`(${sinleer}) `:'')+'BOOS-TYLINK'};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sinleer=0;titulo()}});
 
-async function cargar(forzar){
-  try{
-    const i = await gh(`/repos/${repo}/issues/${issue}`);
-    $('#titulo').textContent = i.title;
-    const pag = Math.max(1, Math.ceil(i.comments / 100));
-    const lista = await gh(`/repos/${repo}/issues/${issue}/comments?per_page=100&page=${pag}`);
-    const s = JSON.stringify(lista.map(c => [c.id, c.updated_at, c.reactions?.total_count]));
-    if (forzar || s !== sig){ sig = s; pintar(lista); $('#msgs').scrollTop = $('#msgs').scrollHeight; }
-    aviso(token ? '' : 'Modo lectura: pon tu token en ⚙️ para escribir.');
-  }catch(e){ aviso('No se pudo cargar: ' + e.message); }
-}
+function pintar(t,lista){const box=$(CAJA[t]),abajo=box.scrollHeight-box.scrollTop-box.clientHeight<80,primera=vistos[t]===null;
+  const nuevos=primera?[]:lista.filter(c=>!vistos[t].has(c.id));box.replaceChildren();
+  if(!lista.length){const v=el('p','',t==='chat'?'Aún no hay mensajes. Escribe el primero.':'Aún no hay anuncios.');v.style.cssText='text-align:center;color:var(--mute)';box.append(v)}
+  lista.forEach((c,i)=>{const e=t==='chat'?mensaje(c):tarjeta(c);if(primera){e.style.setProperty('--i',i);e.classList.add('ent')}else if(nuevos.includes(c))e.classList.add('nuevo');box.append(e)});
+  vistos[t]=new Set(lista.map(c=>c.id));
+  const aj=nuevos.filter(c=>c.user.login!==me);if(aj.length){pitido();if(document.hidden){sinleer+=aj.length;titulo()}}
+  if(abajo||primera)box.scrollTop=box.scrollHeight}
 
-async function enviar(ev){
-  ev?.preventDefault();
-  const t = $('#txt').value.trim();
-  if (!t) return;
-  if (!token){ abrir(); return; }
-  $('#env').disabled = true;
-  try{
-    await gh(`/repos/${repo}/issues/${issue}/comments`, { method: 'POST', body: JSON.stringify({ body: t }), headers: { 'Content-Type': 'application/json' } });
-    $('#txt').value = ''; ajustar(); $('#emo').classList.remove('on');
-    await cargar(true);
-  }catch(e){ aviso('No se envió: ' + e.message); }
-  $('#env').disabled = false;
-}
+async function numero(t){if(ids[t])return ids[t];const l=await gh(`/repos/${repo}/issues?state=all&per_page=100&direction=asc`);let i=l.find(x=>!x.pull_request&&x.title===TIT[t]);
+  if(!i){if(!token)throw new Error('Falta el hilo “'+TIT[t]+'”. Entra con token para crearlo');i=await gh(`/repos/${repo}/issues`,{method:'POST',body:JSON.stringify({title:TIT[t],body:'Hilo de '+TIT[t].toLowerCase()}),headers:CT})}
+  return ids[t]=i.number}
+async function cargar(f){const t=tab;try{const n=await numero(t),i=await gh(`/repos/${repo}/issues/${n}`),pg=Math.max(1,Math.ceil(i.comments/100));
+  const l=i.comments?await gh(`/repos/${repo}/issues/${n}/comments?per_page=100&page=${pg}`):[];const s=JSON.stringify(l.map(c=>[c.id,c.updated_at,c.reactions?.total_count]));
+  if(t!==tab)return;if(f||s!==sig[t]){sig[t]=s;pintar(t,l)}if(!$('#aviso').classList.contains('prog'))aviso(token?'':'Modo lectura: pon tu token en ⚙️ para escribir.')}catch(e){aviso('No se pudo cargar: '+e.message)}}
+async function publicar(t,cuerpo){const n=await numero(t);await gh(`/repos/${repo}/issues/${n}/comments`,{method:'POST',body:JSON.stringify({body:cuerpo}),headers:CT})}
 
-async function reaccionar(id, k){
-  if (!token){ abrir(); return; }
-  try{
-    await gh(`/repos/${repo}/issues/comments/${id}/reactions`, { method: 'POST', body: JSON.stringify({ content: k }), headers: { 'Content-Type': 'application/json' } });
-    cargar(true);
-  }catch(e){ aviso('No se pudo reaccionar: ' + e.message); }
-}
+async function subir(file){if(file.size>25*1048576)throw new Error('El archivo pesa más de 25 MB');
+  const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=ko;r.readAsDataURL(file)});
+  const nom=Date.now()+'-'+file.name.replace(/[^\w.-]/g,'_');
+  await gh(`/repos/${repo}/contents/media/${nom}`,{method:'PUT',body:JSON.stringify({message:'media: '+nom,content:b64}),headers:CT});
+  return`[[media|${file.type.startsWith('video')?'video':'image'}|media/${nom}]]`}
 
-function ajustar(){ const t = $('#txt'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; }
+async function enviar(ev){ev?.preventDefault();let t=$('#txt').value.trim();if(!t&&!adj)return;if(!token){abrir();return}
+  $('#env').disabled=true;$('#env').classList.add('vuela');
+  try{if(adj){aviso('Subiendo archivo…',true);t+='\n\n'+await subir(adj)}await publicar('chat',t.trim());
+    $('#txt').value='';adj=null;chip();ajustar();$('#emo').classList.remove('on');aviso('');await cargar(true);$('#msgs').scrollTop=1e9}
+  catch(e){aviso('No se envió: '+e.message)}
+  $('#env').disabled=false;setTimeout(()=>$('#env').classList.remove('vuela'),450)}
+async function anunciar(){if(!token){$('#dan').close();abrir();return}const ti=$('#a-tit').value.trim(),tx=$('#a-txt').value.trim(),fi=$('#a-fi').files[0];
+  if(!ti&&!tx&&!fi)return;$('#dan').close();
+  try{let c=(ti?`## ${ti}\n\n`:'')+tx;if(fi){aviso('Subiendo archivo…',true);c+='\n\n'+await subir(fi)}await publicar('anuncios',c.trim());
+    $('#a-tit').value=$('#a-txt').value=$('#a-fi').value='';aviso('');await cargar(true);$('#anu').scrollTop=1e9}
+  catch(e){aviso('No se publicó: '+e.message)}}
+async function reaccionar(id,k){if(!token){abrir();return}try{await gh(`/repos/${repo}/issues/comments/${id}/reactions`,{method:'POST',body:JSON.stringify({content:k}),headers:CT});cargar(true)}catch(e){aviso('No se pudo reaccionar: '+e.message)}}
 
-function iniciar(){
-  clearInterval(timer);
-  me = '';
-  if (token) gh('/user').then(u => { me = u.login; cargar(true); }).catch(() => {});
-  cargar(true);
-  timer = setInterval(cargar, token ? 10000 : 60000);
-}
+function chip(){const c=$('#chip');c.hidden=!adj;c.textContent=adj?'📎 '+adj.name+'  (toca para quitar)':'';}
+function ajustar(){const t=$('#txt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}
+function abrir(){$('#i-repo').value=repo;$('#i-tok').value='';$('#i-tema').value=tema;$('#i-son').checked=sonido;$('#dlg').showModal()}
+function irA(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#msgs').hidden=t!=='chat';$('#anu').hidden=t!=='anuncios';$('#f').hidden=t!=='chat';$('#nanu').hidden=t!=='anuncios';$('#emo').classList.remove('on');$('#chip').hidden=t!=='chat'||!adj;cargar(true)}
+function iniciar(){clearInterval(timer);me='';if(token)gh('/user').then(u=>{me=u.login;sig={};cargar(true)}).catch(()=>{});cargar(true);timer=setInterval(cargar,token?10000:60000)}
 
-function abrir(){ $('#i-repo').value = repo; $('#i-iss').value = issue; $('#i-tok').value = ''; $('#dlg').showModal(); }
-
-EMOJIS.forEach(e => {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = e;
-  b.onclick = () => { const t = $('#txt'); const a = t.selectionStart ?? t.value.length, z = t.selectionEnd ?? a; t.setRangeText(e, a, z, 'end'); t.focus(); ajustar(); };
-  $('#emo').append(b);
-});
-
-$('#ab').onclick = () => $('#emo').classList.toggle('on');
-$('#f').addEventListener('submit', enviar);
-$('#txt').addEventListener('input', ajustar);
-$('#txt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) enviar(e); });
-$('#cfg').onclick = abrir;
-$('#cerrar').onclick = () => $('#dlg').close();
-$('#guardar').onclick = () => {
-  repo = $('#i-repo').value.trim() || repo; issue = $('#i-iss').value.trim() || issue;
-  const t = $('#i-tok').value.trim(); if (t) token = t;
-  st.set('repo', repo); st.set('issue', issue); if (token) st.set('token', token);
-  $('#dlg').close(); sig = ''; iniciar();
-};
-$('#borrar').onclick = () => { token = ''; st.del('token'); $('#dlg').close(); sig = ''; iniciar(); };
-
-iniciar();
+EMOJIS.forEach(e=>{const b=el('button','',e);b.type='button';b.onclick=()=>{const t=$('#txt'),a=t.selectionStart??t.value.length,z=t.selectionEnd??a;t.setRangeText(e,a,z,'end');t.focus();ajustar()};$('#emo').append(b)});
+$('#ab').onclick=()=>$('#emo').classList.toggle('on');
+$('#clip').onclick=()=>$('#fi').click();
+$('#fi').onchange=e=>{adj=e.target.files[0]||null;e.target.value='';chip()};
+$('#chip').onclick=()=>{adj=null;chip()};
+$('#f').addEventListener('submit',enviar);
+$('#txt').addEventListener('input',ajustar);
+$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches)enviar(e)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>irA(b.dataset.t));
+$('#nanu').onclick=()=>$('#dan').showModal();$('#a-no').onclick=()=>$('#dan').close();$('#a-ok').onclick=anunciar;
+$('#cfg').onclick=abrir;$('#cerrar').onclick=()=>$('#dlg').close();
+$('#guardar').onclick=()=>{repo=$('#i-repo').value.trim()||repo;const t=$('#i-tok').value.trim();if(t)token=t;tema=$('#i-tema').value;sonido=$('#i-son').checked;
+  st.set('repo',repo);st.set('tema',tema);st.set('sonido',sonido?'1':'0');if(token)st.set('token',token);aplicarTema();$('#dlg').close();ids={};sig={};vistos={chat:null,anuncios:null};iniciar()};
+$('#borrar').onclick=()=>{token='';st.del('token');$('#dlg').close();sig={};iniciar()};
+aplicarTema();iniciar();
 </script>
 </body>
 </html>
