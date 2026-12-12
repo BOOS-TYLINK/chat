@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chat BOOS-TYLINK</title>
+<meta name="claude:search" content="Chat web que lee y publica comentarios de un Issue de GitHub. Tiene panel de emojis, reacciones por mensaje y se actualiza solo. Parecido a un chat de grupo sencillo.">
+<style>
+:root{--bg:#e9eef3;--panel:#fff;--ink:#14213a;--mute:#6b778c;--mine:#14213a;--mine-ink:#fff;--line:#d5dde6;--accent:#f0a81c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--panel:#18233a;--ink:#e8edf6;--mute:#93a0b8;--mine:#f0a81c;--mine-ink:#1b1403;--line:#2a3855}}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{font-size:20px}
+#aviso{font-size:13px;color:var(--mute);padding:4px 14px;min-height:6px}
+#msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.m{display:flex;gap:8px;max-width:88%}
+.m.yo{align-self:flex-end;flex-direction:row-reverse}
+.m img{width:32px;height:32px;border-radius:50%;flex:none;background:var(--line)}
+.b{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:7px 11px;min-width:0}
+.yo .b{background:var(--mine);color:var(--mine-ink);border-color:var(--mine)}
+.n{font-size:12px;font-weight:700;margin-bottom:1px;color:var(--mute)}
+.yo .n{color:inherit;opacity:.75}
+.t{white-space:pre-wrap;overflow-wrap:anywhere}
+.t a{color:inherit;text-decoration:underline}
+.h{font-size:11px;color:var(--mute);margin-top:2px}
+.yo .h{color:inherit;opacity:.65}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.rx button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:1px 8px;font-size:14px}
+.rx .barra{display:none;width:100%}
+.m.open .barra{display:flex;gap:4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:6px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#emo{display:none;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px 10px;background:var(--panel);border-top:1px solid var(--line);max-height:30vh;overflow-y:auto}
+#emo.on{display:grid}
+#emo button{font-size:24px;padding:4px}
+form{display:flex;align-items:flex-end;gap:6px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);border-radius:18px;padding:9px 14px;font:inherit;background:var(--bg);color:var(--ink)}
+#env{background:var(--accent);color:#1b1403;border-radius:50%;width:42px;height:42px;font-size:19px;font-weight:700;padding:0}
+#env:disabled{opacity:.5}
+#ab{font-size:24px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(92vw,380px);padding:16px}
+dialog label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+dialog input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+dialog p{font-size:13px;color:var(--mute)}
+.fila{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.fila button{border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+.fila .ok{background:var(--accent);color:#1b1403;border-color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo">Chat</h1>
+  <button id="cfg" aria-label="Ajustes">⚙️</button>
+</header>
+<div id="aviso"></div>
+<main id="msgs" aria-live="polite"></main>
+<div id="emo"></div>
+<form id="f">
+  <button type="button" id="ab" aria-label="Emojis">😊</button>
+  <textarea id="txt" rows="1" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
+  <button id="env" aria-label="Enviar">➤</button>
+</form>
+
+<dialog id="dlg">
+  <strong>Ajustes</strong>
+  <label>Repositorio<input id="i-repo" autocomplete="off"></label>
+  <label>Número del Issue<input id="i-iss" inputmode="numeric" autocomplete="off"></label>
+  <label>Token de GitHub<input id="i-tok" type="password" autocomplete="off" placeholder="ghp_..."></label>
+  <p>El token se guarda solo en este navegador y se usa para escribir como esa cuenta. Sin token solo puedes leer.</p>
+  <div class="fila">
+    <button type="button" id="borrar">Quitar token</button>
+    <button type="button" id="cerrar">Cancelar</button>
+    <button type="button" class="ok" id="guardar">Guardar</button>
+  </div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const st = {
+  get(k, d){ try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+let repo = st.get('repo', 'BOOS-TYLINK/chat'), issue = st.get('issue', '1'), token = st.get('token', '');
+let me = '', sig = '', timer = null;
+
+const EMOJIS = '😀😂🤣😊😍😘😎🤔😢😭😡🥳😴🙄😅😉👍👎👏🙏💪👀🔥✨❤️💙💚💛🧡💜💯🎉🚀⭐✅❌⚠️💬📌🎵🍕☕🌙☀️🌈🐶🐱🤝🙌'.match(/\p{Extended_Pictographic}(\uFE0F)?/gu);
+const REACC = [['+1','👍'],['heart','❤️'],['laugh','😂'],['hooray','🎉'],['rocket','🚀'],['eyes','👀']];
+
+async function gh(path, opts = {}){
+  const h = { 'Accept': 'application/vnd.github+json' };
+  if (token) h.Authorization = 'Bearer ' + token;
+  const r = await fetch('https://api.github.com' + path, { ...opts, headers: { ...h, ...(opts.headers || {}) } });
+  if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(r.status + ' ' + (j.message || '')); }
+  return r.json();
+}
+const aviso = t => { $('#aviso').textContent = t; };
+
+function hora(iso){
+  const d = new Date(iso);
+  return d.toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+function enlazar(el, texto){
+  texto.split(/(https?:\/\/[^\s]+)/g).forEach((p, i) => {
+    if (i % 2){ const a = document.createElement('a'); a.href = p; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p; el.append(a); }
+    else el.append(p);
+  });
+}
+
+function pintar(lista){
+  const box = $('#msgs');
+  const abajo = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  box.replaceChildren();
+  if (!lista.length){ const v = document.createElement('p'); v.style.cssText = 'text-align:center;color:var(--mute)'; v.textContent = 'Aún no hay mensajes. Escribe el primero.'; box.append(v); }
+  lista.forEach(c => {
+    const m = document.createElement('div');
+    m.className = 'm' + (c.user.login === me ? ' yo' : '');
+    const av = document.createElement('img'); av.src = c.user.avatar_url + '&s=64'; av.alt = '';
+    const b = document.createElement('div'); b.className = 'b';
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = c.user.login;
+    const t = document.createElement('div'); t.className = 't'; enlazar(t, c.body);
+    const h = document.createElement('div'); h.className = 'h'; h.textContent = hora(c.created_at);
+    const rx = document.createElement('div'); rx.className = 'rx';
+    REACC.forEach(([k, e]) => { const q = c.reactions?.[k] || 0; if (q){ const x = document.createElement('button'); x.textContent = e + ' ' + q; x.onclick = ev => { ev.stopPropagation(); reaccionar(c.id, k); }; rx.append(x); } });
+    const barra = document.createElement('div'); barra.className = 'barra';
+    REACC.forEach(([k, e]) => { const x = document.createElement('button'); x.textContent = e; x.onclick = ev => { ev.stopPropagation(); reaccionar(c.id, k); }; barra.append(x); });
+    rx.append(barra);
+    b.append(n, t, h, rx);
+    b.onclick = () => m.classList.toggle('open');
+    m.append(av, b);
+    box.append(m);
+  });
+  if (abajo) box.scrollTop = box.scrollHeight;
+}
+
+async function cargar(forzar){
+  try{
+    const i = await gh(`/repos/${repo}/issues/${issue}`);
+    $('#titulo').textContent = i.title;
+    const pag = Math.max(1, Math.ceil(i.comments / 100));
+    const lista = await gh(`/repos/${repo}/issues/${issue}/comments?per_page=100&page=${pag}`);
+    const s = JSON.stringify(lista.map(c => [c.id, c.updated_at, c.reactions?.total_count]));
+    if (forzar || s !== sig){ sig = s; pintar(lista); $('#msgs').scrollTop = $('#msgs').scrollHeight; }
+    aviso(token ? '' : 'Modo lectura: pon tu token en ⚙️ para escribir.');
+  }catch(e){ aviso('No se pudo cargar: ' + e.message); }
+}
+
+async function enviar(ev){
+  ev?.preventDefault();
+  const t = $('#txt').value.trim();
+  if (!t) return;
+  if (!token){ abrir(); return; }
+  $('#env').disabled = true;
+  try{
+    await gh(`/repos/${repo}/issues/${issue}/comments`, { method: 'POST', body: JSON.stringify({ body: t }), headers: { 'Content-Type': 'application/json' } });
+    $('#txt').value = ''; ajustar(); $('#emo').classList.remove('on');
+    await cargar(true);
+  }catch(e){ aviso('No se envió: ' + e.message); }
+  $('#env').disabled = false;
+}
+
+async function reaccionar(id, k){
+  if (!token){ abrir(); return; }
+  try{
+    await gh(`/repos/${repo}/issues/comments/${id}/reactions`, { method: 'POST', body: JSON.stringify({ content: k }), headers: { 'Content-Type': 'application/json' } });
+    cargar(true);
+  }catch(e){ aviso('No se pudo reaccionar: ' + e.message); }
+}
+
+function ajustar(){ const t = $('#txt'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; }
+
+function iniciar(){
+  clearInterval(timer);
+  me = '';
+  if (token) gh('/user').then(u => { me = u.login; cargar(true); }).catch(() => {});
+  cargar(true);
+  timer = setInterval(cargar, token ? 10000 : 60000);
+}
+
+function abrir(){ $('#i-repo').value = repo; $('#i-iss').value = issue; $('#i-tok').value = ''; $('#dlg').showModal(); }
+
+EMOJIS.forEach(e => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = e;
+  b.onclick = () => { const t = $('#txt'); const a = t.selectionStart ?? t.value.length, z = t.selectionEnd ?? a; t.setRangeText(e, a, z, 'end'); t.focus(); ajustar(); };
+  $('#emo').append(b);
+});
+
+$('#ab').onclick = () => $('#emo').classList.toggle('on');
+$('#f').addEventListener('submit', enviar);
+$('#txt').addEventListener('input', ajustar);
+$('#txt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) enviar(e); });
+$('#cfg').onclick = abrir;
+$('#cerrar').onclick = () => $('#dlg').close();
+$('#guardar').onclick = () => {
+  repo = $('#i-repo').value.trim() || repo; issue = $('#i-iss').value.trim() || issue;
+  const t = $('#i-tok').value.trim(); if (t) token = t;
+  st.set('repo', repo); st.set('issue', issue); if (token) st.set('token', token);
+  $('#dlg').close(); sig = ''; iniciar();
+};
+$('#borrar').onclick = () => { token = ''; st.del('token'); $('#dlg').close(); sig = ''; iniciar(); };
+
+iniciar();
+</script>
+</body>
+</html>
