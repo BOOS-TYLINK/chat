@@ -1,0 +1,47 @@
+name: Bot de órdenes
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  ejecutar:
+    # Solo miembros/dueños de la organización, y título que empiece por "bot:"
+    if: >
+      contains(fromJson('["OWNER","MEMBER"]'), github.event.issue.author_association) &&
+      startsWith(toLower(github.event.issue.title), 'bot:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Aplicar orden al HTML
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python bot_ordenes.py
+
+      - name: Commit, push y cerrar issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet index.html; then
+            gh issue comment "$NUM" --body "No hubo cambios en el HTML."
+          else
+            git add index.html
+            git commit -m "bot: orden del issue #$NUM"
+            git push
+            gh issue comment "$NUM" --body "Hecho. HTML actualizado."
+          fi
+          gh issue close "$NUM"
