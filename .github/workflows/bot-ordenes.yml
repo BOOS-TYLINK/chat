@@ -13,7 +13,7 @@ jobs:
     # Solo miembros/dueños de la organización, y título que empiece por "bot:"
     if: >
       contains(fromJson('["OWNER","MEMBER"]'), github.event.issue.author_association) &&
-      startsWith(toLower(github.event.issue.title), 'bot:')
+      startsWith(github.event.issue.title, 'bot:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
